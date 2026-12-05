@@ -1,0 +1,78 @@
+---
+title: "Drupal and WP Rocket Under Attack, 1Password Breached via GitHub: This Week in Tech"
+description: "Attackers went after Drupal's installer and the WP Rocket plugin within days of fixes, 1Password was breached through an employee's GitHub account, and Anthropic launched Claude Ship."
+seoTitle: "Drupal & WP Rocket Attacks, 1Password Breach"
+seoDescription: "Exploited Drupal installer flaws, a WP Rocket RCE attacked six days after its patch, 1Password breached via GitHub, and Claude Ship's AI pull request agents."
+date: "2026-11-29"
+category: "Tech News"
+tags: ["Weekly Roundup", "Security", "Drupal", "WordPress", "Supply Chain", "AI"]
+author: "Daniel Campbell-White"
+featured: false
+cover: "/blog/this-week-in-tech-2026-11-29.png"
+---
+
+This week was about how little time there is between a fix and an attack. Two of the most widely used tools for running websites, Drupal and the WP Rocket plugin for WordPress, had serious flaws exploited within days of being patched. 1Password showed again that a developer's GitHub account can be the way into a whole company. And on the AI side, Anthropic launched agents that don't just review pull requests but fix and approve them too.
+
+## 1. Drupal's installer was turned against live sites, twice
+
+On 18 November, Drupal published [SA-CORE-2026-017](https://www.drupal.org/sa-core-2026-017) for **CVE-2026-132165**, which researchers have nicknamed "Fail2Install". Every Drupal codebase ships with an installer, `install.php`, and under specific conditions an attacker can use it to try to reinstall a site that's already running. Drupal says this can lead to a site takeover or remote code execution. The fixed versions are 10.6.22, 11.3.22 and 11.4.13. Drupal credits the discovery to Anthropic's OSS Scanner, an AI tool. [BleepingComputer](https://bleepingcomputer.com/news/security/drupal-patches-critical-rce-flaw-warns-exploits-may-surface-quickly) reported that the security team warned exploits "might be developed within hours or days".
+
+They were. Drupal updated its advisory to say it had received a report of the flaw being exploited on live sites from 19 November at 19:00 UTC, about a day after the fix. CISA added it to its Known Exploited Vulnerabilities catalogue on 24 November, according to [Safeguard](https://safeguard.sh/resources/blog/drupal-core-cve-2026-132165-install-php-rce-kev).
+
+Then, on 25 November, Drupal published a second advisory, [SA-CORE-2026-019](https://www.drupal.org/sa-core-2026-019), for **CVE-2026-136716**. Drupal says some sites in "unusual or incomplete" installation states were still open to takeover after the first fix, including production sites, and that you can't see this state in the admin screens. This one is also being exploited. It's fixed in 10.6.23, 11.3.23 and 11.4.14, and Drupal says you also need to run `update.php` afterwards, because an update hook has to run to fix existing sites. Drupal 11.2.x and older, and 10.5.x and older, are end of life and get no fix.
+
+**Why it matters:** A site that updated promptly on 18 November could still have been exposed a week later. And this is a useful glimpse of where things are heading: an AI tool found the bug, and attackers had it working within a day of the patch.
+
+**What to do:** Update to 10.6.23, 11.3.23 or 11.4.14 and run `update.php`. Then lock down the installer on every site, as [Drupal's guide to securing install.php](https://www.drupal.org/docs/administering-a-drupal-site/security-in-drupal/securing-the-installer-installphp) explains. Drupal also recommends checking your logs for unexpected activity, especially changes to user 1, setting that account's email to one you control and considering a password reset.
+
+## 2. WP Rocket flaw exploited six days after its patch
+
+WP Rocket, one of the most popular caching plugins for WordPress, released version 3.24.2 on 19 November. According to [SecurityWeek](https://securityweek.com/critical-wordpress-wp-rocket-vulnerability-exploited-days-after-patching), that release fixed **CVE-2026-125812** (CVSS 9.8), which affects versions 3.15 to 3.24.1. The plugin runs on more than 5.6 million sites.
+
+[Patchstack reports](https://patchstack.com/articles/critical-wp-rocket-rce-cve-2026-125812-under-active-attack/) that the flaw lets an attacker with no login write and run PHP code on a site. It saw the first attack on 25 November at 15:27 UTC and blocked tens of thousands of attempts on 26 November alone. There's an important condition: a site is only exposed if it has "LazyLoad for CSS background images" or the setting to host Google Fonts locally switched on. Both are off by default, but SecurityWeek notes they're often turned on to speed sites up.
+
+**Why it matters:** Six days is about the time many small sites take to get round to plugin updates, and attackers know it. Once a fix is public, they can compare the old and new code to work out what changed.
+
+**What to do:** Update WP Rocket to 3.24.2 or later. If you can't do it straight away, turn off both of those features. Patchstack points out that updating won't remove anything an attacker has already planted, so check `wp-content/wp-rocket-config/`, `wp-content/uploads/` and the rest of `wp-content/` for PHP files you don't recognise.
+
+## 3. 1Password breached through an employee's GitHub account
+
+On 25 November, [1Password disclosed](https://1password.com/blog/update-on-nov-2026-security-incident) that it began investigating on 19 November after finding signs that an attacker had got into an employee's corporate GitHub account. The attacker used that account to reach source code, pushed malicious code to backend services that then downloaded customer administrative data, copied code from private repositories and got into the CI/CD system.
+
+For a subset of users, 1Password says the attacker copied names, email addresses, account and user IDs, sign-up and last sign-in times, public keys and other non-secret details. A small number of users also had tokens taken from invitation, provisioning and account recovery emails, and 1Password says it has contacted them directly. It's firm on the most important point: vault contents, the keys that protect them and account recovery keys were not accessed. [Help Net Security](https://www.helpnetsecurity.com/?p=392359) reports the same details. 1Password has revoked the stolen token, rotated internal credentials and lengthened its invitation and recovery codes from six digits to ten alphanumeric characters. How the GitHub account was compromised hasn't been explained yet.
+
+**Why it matters:** The vault design held up, which is good news. But this is another reminder that a developer's GitHub access is a key to production. Once someone could push code, they could make the company's own servers fetch customer data for them.
+
+**What to do:** If you use 1Password, you don't need to change anything, but be wary of unexpected emails, texts or calls about 1Password, invitations or account recovery. Those stolen names and emails are ideal material for phishing. If you run a team, make sure nobody can push straight to production without a second pair of eyes, and use short-lived, narrowly scoped tokens for CI.
+
+## 4. Claude Ship: AI agents that fix and approve pull requests
+
+On 23 November, [Anthropic launched Claude Ship](https://claude.com/resources/articles/introducing-claude-ship) for Claude Team and Enterprise customers with repositories on GitHub. It has three parts. Code Review, which was already generally available, reviews a pull request and posts its findings. PR Steward, in beta, works on failing CI checks, merge conflicts and review feedback, and is designed never to approve or merge. Claude Approvals, also in beta, applies an approval policy your team writes as a file in the repository, so it can approve routine changes on its own and require a person for anything else. Anthropic describes it as a smarter CODEOWNERS file.
+
+[InfoQ](https://infoq.com/news/2026/11/anthropic-claude-ship) explains how the policy works: it's read from the default branch, so a pull request can't loosen the rules that judge it, and Anthropic's starter policy requires two people to approve changes to the policy files themselves. InfoQ also notes the sharp edges. The author of a change can count towards the human approvals needed, so a policy asking for one approver may mean nobody else looks at it, and a policy asking for none can let a bot-written change merge with no human involved.
+
+**Why it matters:** This is a real shift, from AI that comments to AI that decides. Used carefully, it could take the routine reviews off busy teams. Set up carelessly, it's an easy way to let code nobody has read reach production, which, given the 1Password story, is exactly the gap attackers look for.
+
+**What to do:** If you try it, follow Anthropic's advice and start Approvals in observe mode so you can see what it would decide before you enforce it. Require at least one human who isn't the author on anything sensitive, keep branch protection on, and set spend limits.
+
+## Quick hits
+
+- **Optimizely now in CISA's catalogue:** Following on from last week's Optimizely story, the flaw behind it now has an ID, **CVE-2026-132224**, and has been in CISA's Known Exploited Vulnerabilities catalogue since 24 November, according to [CVE Brief](https://cvebrief.com/archive/2026/11/28/).
+- **Cacti zero-day:** [The Hacker News](https://thehackernews.com/2026/11/unpatched-cacti-zero-day-enables-rce-in.html) reports that a public exploit for the Cacti monitoring tool can run code on 1.2.31 in four requests, but only where the guest account is on. Attacks started on 27 November. Fixes have been merged ahead of 1.2.32, so for now, turn the guest user off.
+- **What 5,400 malicious npm packages reveal:** [Databricks Threat Research found](https://www.databricks.com/blog/what-5400-malicious-npm-packages-reveal-about-software-supply-chain-risk-2026) that hijacked legitimate packages were only 7% of the malicious packages it studied but accounted for over 99% of their downloads. It suggests treating trusted publishing as proof of where a package came from, not proof that it's safe.
+
+## What I'd do this week
+
+- Update every Drupal site to 10.6.23, 11.3.23 or 11.4.14, run `update.php`, and block access to the installer.
+- Update WP Rocket to 3.24.2 or later, then look for PHP files you don't recognise under `wp-content`.
+- Review who can push to your main branches and production, and replace long-lived tokens with short-lived ones.
+- Warn your team about phishing that mentions 1Password invitations or account recovery.
+- If you're trying AI review or approval tools, start them in observe mode and keep a human in the loop for sensitive changes.
+
+---
+
+**Sources:** [Drupal SA-CORE-2026-017](https://www.drupal.org/sa-core-2026-017) · [Drupal SA-CORE-2026-019](https://www.drupal.org/sa-core-2026-019) · [Drupal: securing install.php](https://www.drupal.org/docs/administering-a-drupal-site/security-in-drupal/securing-the-installer-installphp) · [BleepingComputer: Drupal](https://bleepingcomputer.com/news/security/drupal-patches-critical-rce-flaw-warns-exploits-may-surface-quickly) · [Safeguard](https://safeguard.sh/resources/blog/drupal-core-cve-2026-132165-install-php-rce-kev) · [Patchstack](https://patchstack.com/articles/critical-wp-rocket-rce-cve-2026-125812-under-active-attack/) · [SecurityWeek](https://securityweek.com/critical-wordpress-wp-rocket-vulnerability-exploited-days-after-patching) · [1Password](https://1password.com/blog/update-on-nov-2026-security-incident) · [Help Net Security](https://www.helpnetsecurity.com/?p=392359) · [Anthropic: Introducing Claude Ship](https://claude.com/resources/articles/introducing-claude-ship) · [InfoQ](https://infoq.com/news/2026/11/anthropic-claude-ship) · [CVE Brief](https://cvebrief.com/archive/2026/11/28/) · [The Hacker News: Cacti](https://thehackernews.com/2026/11/unpatched-cacti-zero-day-enables-rce-in.html) · [Databricks](https://www.databricks.com/blog/what-5400-malicious-npm-packages-reveal-about-software-supply-chain-risk-2026)
+
+*This roundup is researched and written with the help of AI, using the sources linked above. Spotted a mistake? [Let me know](/contact).*
+
+*Not sure which plugins or versions your own site is running? The [free website health check](/website-health-check) is a quick way to find out.*

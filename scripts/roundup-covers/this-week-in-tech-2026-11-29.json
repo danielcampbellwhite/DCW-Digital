@@ -1,0 +1,10 @@
+{
+  "date": "2026-11-29",
+  "stories": [
+    { "label": "Drupal installer", "tag": "Security", "icon": "ShieldAlert", "tone": "security" },
+    { "label": "WP Rocket", "tag": "Web", "icon": "Bug", "tone": "web" },
+    { "label": "1Password", "tag": "Security", "icon": "GitBranch", "tone": "security" },
+    { "label": "Claude Ship", "tag": "AI", "icon": "Bot", "tone": "ai" }
+  ],
+  "extras": ["Optimizely", "Cacti", "npm malware"]
+}
