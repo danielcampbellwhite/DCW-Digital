@@ -74,17 +74,13 @@ export function ClientMark({
 /** Compact logo + name unit used in the homepage "trusted by" strip. */
 export function ClientLogo({ client }: { client: ClientWithLogo }) {
   return (
-    <a
-      href={client.url}
-      target="_blank"
-      rel="noopener noreferrer"
-      aria-label={`Visit ${client.name}`}
+    <div
       className="group flex h-24 flex-col items-center justify-center gap-2 rounded-xl border border-border bg-card/60 px-4 text-center transition-colors hover:border-primary/40"
     >
       <ClientMark client={client} />
       <span className="line-clamp-1 text-xs font-medium text-muted-foreground transition-colors group-hover:text-foreground">
         {client.name}
       </span>
-    </a>
+    </div>
   );
 }

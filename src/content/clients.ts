@@ -33,7 +33,6 @@ export const clients: Client[] = [
     description:
       "One of the largest acute NHS trusts in the North West. I maintain the site and provide ongoing client support, including accessibility audits and improvements to help meet WCAG standards.",
     services: ["Accessibility", "Support & Maintenance"],
-    url: "https://www.wuth.nhs.uk",
     featured: true,
   },
   {
@@ -45,7 +44,6 @@ export const clients: Client[] = [
     description:
       "A leading NHS Commissioning Support Unit providing services to health and care organisations nationally. I built their website from scratch and delivered it under ongoing support and maintenance contracts.",
     services: ["Web Development", "Support & Maintenance"],
-    url: "https://www.ardengemcsu.nhs.uk",
     featured: true,
   },
   {
@@ -57,7 +55,6 @@ export const clients: Client[] = [
     description:
       "A Gloucestershire NHS service helping residents find the right urgent care. I maintain the site and provide ongoing support, including accessibility improvements.",
     services: ["Accessibility", "Support & Maintenance"],
-    url: "https://www.asapglos.nhs.uk",
     featured: false,
   },
   {
@@ -69,7 +66,6 @@ export const clients: Client[] = [
     description:
       "Coventry's free healthy-lifestyles service supporting residents to lose weight, stop smoking, move more and drink less. I built the site and continue to maintain it.",
     services: ["Web Development", "Support & Maintenance"],
-    url: "https://hlscoventry.org",
     featured: true,
   },
   {
@@ -80,7 +76,6 @@ export const clients: Client[] = [
     description:
       "Warwickshire's free behaviour-change service helping people across the county build healthier habits. I built and maintain the site.",
     services: ["Web Development", "Support & Maintenance"],
-    url: "https://hlswarwickshire.org",
     featured: false,
   },
   {
@@ -91,7 +86,6 @@ export const clients: Client[] = [
     description:
       "Sandwell's free community stop-smoking service, supporting residents to quit smoking and vaping for good. I built the site and provide its ongoing support and maintenance.",
     services: ["Web Development", "Support & Maintenance"],
-    url: "https://stopforlifesandwell.org",
     featured: true,
   },
   {
@@ -102,7 +96,6 @@ export const clients: Client[] = [
     description:
       "Devon County Council's stop-smoking service, offering advice and guidance to residents across Devon. I built and maintain the site.",
     services: ["Web Development", "Support & Maintenance"],
-    url: "https://stopforlifedevon.org",
     featured: true,
   },
   {
@@ -113,7 +106,6 @@ export const clients: Client[] = [
     description:
       "Liverpool's free healthy-lifestyles service supporting individuals and families to eat well, move more and feel better. I built and maintain the site.",
     services: ["Web Development", "Support & Maintenance"],
-    url: "https://livlifeliverpool.org",
     featured: true,
   },
   {
@@ -124,8 +116,6 @@ export const clients: Client[] = [
     description:
       "The companion mobile app for the Stop For Life stop-smoking services. Originally built by a colleague, I've extended it with new features.",
     services: ["Mobile App", "Feature Development"],
-    url: "https://play.google.com/store/apps/details?id=com.mediaice.journey",
-    appStoreUrl: "https://apps.apple.com/gb/app/stop-smoking-stop-for-life/id6746129332",
     featured: false,
   },
   {
@@ -136,8 +126,6 @@ export const clients: Client[] = [
     description:
       "Public Health Wales' counterpart to the Stop For Life app, helping people across Wales quit smoking. I've worked on and extended the app alongside its sister product.",
     services: ["Mobile App", "Feature Development"],
-    url: "https://play.google.com/store/apps/details?id=com.mediaice.helpmequit",
-    appStoreUrl: "https://apps.apple.com/gb/app/helpa-fi-i-stopio-helpmequit/id6759058234",
     featured: false,
   },
   {
@@ -149,7 +137,6 @@ export const clients: Client[] = [
     description:
       "A national network, supported by St Martin-in-the-Fields, connecting frontline workers who support people facing homelessness. I maintain the site and have added pages and features over time.",
     services: ["Feature Development", "Support & Maintenance"],
-    url: "https://www.frontlinenetwork.org.uk",
     featured: true,
   },
   {
@@ -161,7 +148,6 @@ export const clients: Client[] = [
     description:
       "A national charity supporting people facing homelessness, and home of the Frontline Network. We took the site on from another agency, and I provide its ongoing support and maintenance.",
     services: ["Support & Maintenance"],
-    url: "https://www.smitfc.org",
     featured: true,
   },
 ];

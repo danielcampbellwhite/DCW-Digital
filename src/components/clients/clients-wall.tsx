@@ -2,7 +2,6 @@
 
 import * as React from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { ArrowUpRight } from "lucide-react";
 import type { ClientWithLogo, ClientSector } from "@/types";
 import { clientSectors } from "@/content/clients";
 import { ClientMark } from "@/components/clients/client-logo";
@@ -76,14 +75,11 @@ export function ClientsWall({ clients }: { clients: ClientWithLogo[] }) {
 }
 
 /** Inner content shared by both card variants. */
-function CardBody({ client, isApp }: { client: ClientWithLogo; isApp: boolean }) {
+function CardBody({ client }: { client: ClientWithLogo }) {
   return (
     <>
       <div className="flex items-start justify-between gap-3">
         <ClientMark client={client} />
-        {!isApp && (
-          <ArrowUpRight className="size-4 shrink-0 text-muted-foreground transition-all duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-primary" />
-        )}
       </div>
 
       <h3 className="mt-5 font-heading text-lg font-semibold leading-snug">
@@ -104,61 +100,15 @@ function CardBody({ client, isApp }: { client: ClientWithLogo; isApp: boolean })
           </span>
         ))}
       </div>
-
-      {isApp && (
-        <div className="mt-4 flex flex-wrap gap-2">
-          <StoreLink href={client.url} label="Google Play" />
-          {client.appStoreUrl && (
-            <StoreLink href={client.appStoreUrl} label="App Store" />
-          )}
-        </div>
-      )}
     </>
   );
 }
 
-/** A small external link to an app-store listing. */
-function StoreLink({ href, label }: { href: string; label: string }) {
-  return (
-    <a
-      href={href}
-      target="_blank"
-      rel="noopener noreferrer"
-      className="inline-flex items-center gap-1 rounded-lg border border-border bg-surface/60 px-2.5 py-1 text-xs font-medium text-muted-foreground transition-colors hover:border-primary/40 hover:text-primary"
-    >
-      {label}
-      <ArrowUpRight className="size-3" />
-    </a>
-  );
-}
-
-/**
- * Renders a client card. App entries (those with an App Store link) use a
- * plain container with two store buttons; everything else is a single
- * whole-card link to the organisation's site.
- */
+/** Renders a client card as a plain, non-linked container. */
 function ClientCard({ client }: { client: ClientWithLogo }) {
-  const isApp = Boolean(client.appStoreUrl);
-  const className =
-    "group flex h-full flex-col rounded-2xl border border-border bg-card p-6 transition-colors duration-300 hover:border-primary/40";
-
-  if (isApp) {
-    return (
-      <div className={className}>
-        <CardBody client={client} isApp />
-      </div>
-    );
-  }
-
   return (
-    <a
-      href={client.url}
-      target="_blank"
-      rel="noopener noreferrer"
-      aria-label={`Visit ${client.name}`}
-      className={className}
-    >
-      <CardBody client={client} isApp={false} />
-    </a>
+    <div className="group flex h-full flex-col rounded-2xl border border-border bg-card p-6 transition-colors duration-300 hover:border-primary/40">
+      <CardBody client={client} />
+    </div>
   );
 }
