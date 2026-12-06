@@ -1,0 +1,10 @@
+{
+  "date": "2026-12-06",
+  "stories": [
+    { "label": "React2Keys", "tag": "Security", "icon": "KeyRound", "tone": "security" },
+    { "label": "Azure APIM", "tag": "Cloud", "icon": "CloudAlert", "tone": "cloud" },
+    { "label": "Post-quantum", "tag": "AI", "icon": "BrainCircuit", "tone": "ai" },
+    { "label": "Django fixes", "tag": "Web", "icon": "CodeXml", "tone": "web" }
+  ],
+  "extras": ["Next.js 16.5", "PyPI malware"]
+}

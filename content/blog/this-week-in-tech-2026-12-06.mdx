@@ -1,0 +1,82 @@
+---
+title: "React2Keys Raids Unpatched Next.js, Azure API Flaw Exploited: This Week in Tech"
+description: "A campaign stole over 50,000 secrets from unpatched Next.js servers, an exploited Azure API Management flaw got a CVE, AI found theoretical cracks in post-quantum maths, and Django shipped fixes."
+seoTitle: "React2Keys, Azure APIM and Post-Quantum News"
+seoDescription: "React2Keys steals secrets from unpatched Next.js servers, an exploited Azure API Management flaw, AI post-quantum research and Django fixes."
+date: "2026-12-06"
+category: "Tech News"
+tags: ["Weekly Roundup", "Security", "Next.js", "Azure", "Post-Quantum", "Django"]
+author: "Daniel Campbell-White"
+featured: false
+cover: "/blog/this-week-in-tech-2026-12-06.png"
+---
+
+This week was about secrets: the API keys, tokens and passwords that sit in environment variables and config, and what happens when they leak. A year-old Next.js flaw was used to empty tens of thousands of them from servers that never got patched, and an exploited Azure API Management bug turned out to expose the same kind of thing. Meanwhile, AI-found research on post-quantum cryptography prompted the NSA to tell US government systems to move faster, and Django shipped a batch of security fixes.
+
+## 1. React2Keys: a year-old Next.js flaw, 50,000 stolen secrets
+
+On 30 November, [CloudSEK published research](https://www.cloudsek.com/blog/react2keys-react2shell-ai-powered-credential-theft) on a campaign it calls **React2Keys**. It exploits **CVE-2025-55182**, better known as React2Shell, an unauthenticated remote code execution flaw in React Server Components that also affects Next.js apps using the App Router. That flaw was disclosed and patched in December 2025, when [developers were urged to upgrade immediately](https://www.csoonline.com/article/4100653/developers-urged-to-immediately-upgrade-react-next-js-2.html).
+
+According to CloudSEK, the campaign was fully automated and harvested more than 50,000 credentials from over 19,000 Next.js hosts, affecting more than 400 organisations. [SecurityWeek reports](https://securityweek.com/react2keys-campaign-steals-50000-credentials-via-react2shell-exploitation), citing CloudSEK, that mass exploitation ran from 9 to 18 November, with the last data theft seen on 19 November. CloudSEK says the stolen material included cloud credentials for AWS, Azure and Google Cloud, database passwords, GitHub tokens, SSH keys and AI provider keys, including OpenAI, Gemini and Claude Code tokens that could be used to run up the victim's bill. CloudSEK also claims the attack chain was automated with AI assistance. That hasn't been independently confirmed.
+
+[Dark Reading](https://www.darkreading.com/application-security/react2keys-campaign-credentials-react2shell) reports CloudSEK's view that the original patch would have blocked the main way in, and [CSO Online](https://www.csoonline.com/article/4255116/react2keys-makes-forgotten-react2shell-exposure-an-expensive-mistake.html) frames it as the cost of a forgotten exposure.
+
+**Why it matters:** This isn't a new bug. It's a year-old one, still working on servers nobody updated. And once an attacker can run code on your app server, everything in its environment variables is theirs.
+
+**What to do:** Make sure every React and Next.js app is on a patched release. The 2025 fixes were React 19.0.1, 19.1.2 or 19.2.1, and Next.js 15.0.5, 15.1.9, 15.2.6, 15.3.6, 15.4.8, 15.5.7 or 16.0.7 and later. If a server was ever exposed, CloudSEK's advice is to assume every secret on it is compromised and rotate the lot, then look for SSH keys you don't recognise in `authorized_keys`, unexpected cron jobs and unusual activity in your cloud and AI provider logs. Patching alone won't remove a planted key.
+
+## 2. Azure API Management flaw exploited, now with a CVE
+
+This story started on 23 November, when [BleepingComputer reported](https://www.bleepingcomputer.com/news/security/microsoft-azure-flaw-exploited-to-steal-customers-api-credentials/?hl=en-US) that attackers had exploited a flaw in Azure API Management (APIM) Classic to steal customers' secrets. This week it gained a formal identity. Microsoft published **CVE-2026-139934** (CVSS 9.8) on 3 December, and CISA added it to its Known Exploited Vulnerabilities catalogue on 4 December, according to [Sophos](https://www.sophos.com/en-us/vulnerability-advisories/tpc_01m919khyb15rw9ggf9f8hfdx2) and [SmartScope](https://smartscope.blog/en/blog/azure-api-management-cve-2026-139934-rotate-credentials-2026/). CISA added two exploited PingIDM flaws on the same day, [Brandefense reports](https://brandefense.io/security-news/cisa-apim-pingidm-kev-additions/).
+
+Microsoft says it identified the problem on 18 November and closed it on the service side by 19 November, with no customer action needed for the fix itself. The Developer, Basic, Standard and Premium Classic tiers were affected. The Consumption tier and all v2 tiers were not. The catch is what may already have been taken: secrets stored in Named Values, identity provider and OpenID Connect client secrets, subscription keys and management tokens. [CSO Online reports](https://www.csoonline.com/article/4252513/attackers-exploited-an-azure-api-management-flaw-to-steal-secrets-microsoft-warns.html) that Norway's national security authority, NSM, says the country's energy sector spotted it first and that organisations in other countries and sectors were also affected.
+
+**Why it matters:** An API gateway holds the keys to everything behind it. Microsoft's fix doesn't invalidate anything that was stolen before it, so the risk carries on until those credentials are changed.
+
+**What to do:** If you ran APIM Classic, rotate the secrets it held, and any Key Vault secrets it referenced. As Microsoft points out, via CSO, updating the value in APIM alone doesn't invalidate the old credential, so rotate it where it was issued. SmartScope notes that anything already rotated after Microsoft's Service Health notices of 21 and 24 November doesn't need doing again. Then check the systems those credentials could reach for unusual activity.
+
+## 3. AI finds theoretical cracks in post-quantum maths, and the NSA says hurry
+
+On 30 November, Anthropic released four theoretical papers on lattice cryptography, produced with unreleased Claude models, [The Hacker News reports](https://thehackernews.com/2026/12/anthropics-ai-discovers-new-attack-on.html). The headline result is a quantum algorithm that solves some of the maths problems behind **ML-KEM** and **ML-DSA**, the post-quantum standards NIST finalised in 2024 that are meant to protect data from future quantum computers.
+
+It is not a practical attack. The speed-up only appears at key sizes far beyond anything in real use, and [Security Affairs](https://securityaffairs.com/?p=204448) reports that Anthropic tried and failed to turn it into an attack on deployed schemes. An independent group of 21 cryptographers who reviewed the work described its scale as "galactic", according to The Hacker News. The concern is longer term: these structured lattices may be weaker than people assumed.
+
+On 2 December, the NSA told owners and vendors of US National Security Systems to "immediately accelerate" their move to post-quantum cryptography, [Gizmodo reports](https://gizmodo.com/nsa-urges-immediate-encryption-upgrades-following-discoveries-by-ai-companies-2000848325), citing recent disclosures from AI companies without naming them or the algorithms involved. A joint statement from the NSA, CISA and the White House's cyber office said the advances "do not present an immediate and widespread threat", as [CSO Online](https://www.csoonline.com/article/4256210/nsa-urges-immediate-post-quantum-shift-after-ai-labs-report-cryptography-breakthroughs.html) notes.
+
+**Why it matters:** AI models are now doing original research in fields like cryptography, and governments are reacting quickly. Nothing you run today is broken, but the advice has shifted from "plan for this" to "get on with it".
+
+**What to do:** Nothing urgent for most sites. The advice from Anthropic and the reviewing cryptographers is to keep moving to post-quantum cryptography, choose the highest security level you can, use hybrid schemes and design so algorithms can be swapped quickly. In practice, for a web developer, that means keeping servers, TLS libraries and runtimes up to date so you get those improvements when they arrive.
+
+## 4. Django fixes seven flaws, including SQL injection
+
+On 2 December, the Django team [released 6.1.4, 6.0.11 and 5.2.20](https://www.openwall.com/lists/oss-security/2026/12/02/3) to fix seven vulnerabilities. Two are rated high by Django:
+
+- **CVE-2026-132092:** potential SQL injection in the `range` and `in` lookups. It needs a fairly specific query, such as `__range` given more than two values, plus a column alias or key transform containing a percent sign. [Corgea notes](https://corgea.com/research/django4shell-cve-2026-124827-cve-2026-132092-geodjango-rasterfield-sqli-december-2026) that it applies to any Django app, not just GeoDjango.
+- **CVE-2026-124827:** a server-side file write through GeoDjango's `RasterField`, which only exists on PostGIS. Researchers have nicknamed it "Django4Shell".
+
+The rest are a moderate cross-site scripting issue in `truncatechars_html` and four low-severity bugs. Corgea and [Tech Jacks Solutions](https://techjacksolutions.com/scc-intel/django-security-releases-6-1-4-6-0-11-and-5-2-20-address-seven-vulnerabilities-including-server-side-file-write-and-sql-injection/) both say none was known to be exploited as of 3 December.
+
+**Why it matters:** Django runs a lot of the web's back ends. The conditions are narrow, but SQL injection in an ORM is the kind of bug you don't want to leave around.
+
+**What to do:** Upgrade to 6.1.4, 6.0.11 or 5.2.20. Corgea says older branches weren't assessed and get no fix, so if you're on one, plan the upgrade.
+
+## Quick hits
+
+- **Next.js security release on 15 December:** The Next.js team has [given two weeks' notice](https://nextjs.org/blog/upcoming-nextjs-security-release-december-2026) of a release fixing eight high, one medium and one low severity issue, plus one medium issue in Vercel's Next.js integration. The fixes will be on the 16.5.x line, and [Next.js 16.5](https://nextjs.org/blog) came out on 2 December, so if you're behind, now is the time to test the upgrade.
+- **PyPI malware that waits for a developer:** [Island found](https://www.island.io/blog/devgating-the-pypi-malware-that-stays-silent-until-it-finds-a-developer) malicious PyPI packages, including `mailreader` and `confext`, that split their payload across two packages and only decrypt it when they find themselves on a real developer's machine, which helps them slip past sandboxes. [The Hacker News](https://thehackernews.com/2026/12/8-malicious-pypi-packages-use-python.html) reports the campaign has run in four waves since September. Island suggests setting install policies for AI coding agents, which pull in packages too.
+
+## What I'd do this week
+
+- Check every React and Next.js app is patched for React2Shell, and rotate the secrets on any server that wasn't.
+- If you use Azure API Management Classic, rotate its secrets where they were issued and review the systems they reach.
+- Upgrade Django to 6.1.4, 6.0.11 or 5.2.20.
+- Get Next.js apps onto 16.5 before the 15 December security release.
+- Set spend limits and alerts on AI provider keys, so a stolen key is noticed quickly.
+
+---
+
+**Sources:** [CloudSEK](https://www.cloudsek.com/blog/react2keys-react2shell-ai-powered-credential-theft) · [SecurityWeek](https://securityweek.com/react2keys-campaign-steals-50000-credentials-via-react2shell-exploitation) · [Dark Reading](https://www.darkreading.com/application-security/react2keys-campaign-credentials-react2shell) · [CSO Online: React2Keys](https://www.csoonline.com/article/4255116/react2keys-makes-forgotten-react2shell-exposure-an-expensive-mistake.html) · [CSO Online: React and Next.js upgrade](https://www.csoonline.com/article/4100653/developers-urged-to-immediately-upgrade-react-next-js-2.html) · [BleepingComputer: Azure APIM](https://www.bleepingcomputer.com/news/security/microsoft-azure-flaw-exploited-to-steal-customers-api-credentials/?hl=en-US) · [CSO Online: Azure APIM](https://www.csoonline.com/article/4252513/attackers-exploited-an-azure-api-management-flaw-to-steal-secrets-microsoft-warns.html) · [Sophos](https://www.sophos.com/en-us/vulnerability-advisories/tpc_01m919khyb15rw9ggf9f8hfdx2) · [SmartScope](https://smartscope.blog/en/blog/azure-api-management-cve-2026-139934-rotate-credentials-2026/) · [Brandefense](https://brandefense.io/security-news/cisa-apim-pingidm-kev-additions/) · [The Hacker News: lattice papers](https://thehackernews.com/2026/12/anthropics-ai-discovers-new-attack-on.html) · [Security Affairs](https://securityaffairs.com/?p=204448) · [Gizmodo](https://gizmodo.com/nsa-urges-immediate-encryption-upgrades-following-discoveries-by-ai-companies-2000848325) · [CSO Online: NSA](https://www.csoonline.com/article/4256210/nsa-urges-immediate-post-quantum-shift-after-ai-labs-report-cryptography-breakthroughs.html) · [Django security releases (oss-security)](https://www.openwall.com/lists/oss-security/2026/12/02/3) · [Corgea](https://corgea.com/research/django4shell-cve-2026-124827-cve-2026-132092-geodjango-rasterfield-sqli-december-2026) · [Tech Jacks Solutions](https://techjacksolutions.com/scc-intel/django-security-releases-6-1-4-6-0-11-and-5-2-20-address-seven-vulnerabilities-including-server-side-file-write-and-sql-injection/) · [Next.js security pre-announcement](https://nextjs.org/blog/upcoming-nextjs-security-release-december-2026) · [Next.js blog](https://nextjs.org/blog) · [Island](https://www.island.io/blog/devgating-the-pypi-malware-that-stays-silent-until-it-finds-a-developer) · [The Hacker News: PyPI](https://thehackernews.com/2026/12/8-malicious-pypi-packages-use-python.html)
+
+*This roundup is researched and written with the help of AI, using the sources linked above. Spotted a mistake? [Let me know](/contact).*
+
+*Not sure what's exposed or out of date on your own site? The [free website health check](/website-health-check) is a quick place to start.*
