@@ -1,0 +1,79 @@
+---
+title: "NemesIIS and a Vite Dev Server Flaw Under Attack: This Week in Tech"
+description: "An IIS and ASP.NET flaw was exploited within hours of its patch, attackers went after exposed Vite dev servers, an Exchange zero-day still has no fix, and OpenAI shipped GPT-6.3 Astra."
+seoTitle: "NemesIIS, Vite and an Exchange Zero-Day"
+seoDescription: "NemesIIS exploited hours after Patch Tuesday, attacks on exposed Vite dev servers, an unpatched Exchange OWA zero-day and OpenAI's GPT-6.3 Astra."
+date: "2026-12-13"
+category: "Tech News"
+tags: ["Weekly Roundup", "Security", "IIS", "Vite", "Exchange", "AI"]
+author: "Daniel Campbell-White"
+featured: false
+cover: "/blog/this-week-in-tech-2026-12-13.png"
+---
+
+This week the gap between "patch released" and "patch exploited" shrank to a few hours. A serious flaw in IIS and classic ASP.NET was being attacked the night it was fixed, a Vite dev server bug was used to plant malware and hunt for AI and cloud keys, and an Exchange zero-day is still waiting for a proper fix. On the AI side, OpenAI released GPT-6.3 Astra.
+
+## 1. NemesIIS: an IIS and ASP.NET flaw exploited within hours
+
+Microsoft fixed **CVE-2026-142748**, nicknamed **NemesIIS**, in its December Patch Tuesday updates on 8 December. It is a CVSS 9.8 code injection flaw in the way classic ASP.NET on the .NET Framework compiles pages, and one unauthenticated HTTP request can run code on the server, [SecurityWeek reports](https://www.securityweek.com/microsoft-nemesiis-vulnerability-exploited-within-hours-of-disclosure/). It was reported to Microsoft on 2 December by Adam Kues of Searchlight Cyber and OpenAI.
+
+The timeline is what stands out. [Arctic Wolf](https://arcticwolf.com/resources/blog/nemesiis-cve-2026-142748-unauthenticated-remote-code-execution-in-asp-net-on-net-framework-exploited/) saw the first attempts at 23:22 UTC on 8 December, with broader attacks from around 07:00 UTC on 9 December once a working public exploit appeared. [watchTowr](https://watchtowr.com/intelligence/nemesiis-microsoft-iis-remote-code-execution-cve-2026-142748/) and [Qualys](https://blog.qualys.com/vulnerabilities-threat-research/2026/12/09/nemesiis-cve-2026-142748-find-and-fix-exploited-asp-net-servers-now) both say CISA added it to its Known Exploited Vulnerabilities catalogue on 9 December. In a 12 December update, [Unit 42](https://unit42.paloaltonetworks.com/nemesiis-cve-2026-142748/) reported an attacker using it to deploy ransomware on an Exchange server.
+
+Affected versions are .NET Framework 3.5 and 4.6.2 to 4.8.1. ASP.NET Core and .NET 5 and later are not affected. Two related IIS fixes followed: **CVE-2026-105519**, an exploited access-restriction bypass for apps using Forms authentication, which Microsoft fixed out of band on 10 December, and **CVE-2026-145705** ("iis2bleed"), which can leak `web.config` secrets. Qualys points out that the 8 December .NET update and the 10 December Windows update fix different things, so you need both.
+
+**Why it matters:** A lot of older business sites and internal tools still run on IIS and the .NET Framework. Default setups are exposed, and attackers moved faster than most patch cycles.
+
+**What to do:** Install the December .NET Framework update and the 10 December Windows update, then restart, because the fix isn't complete until you do. If a server was exposed before patching, Unit 42, Arctic Wolf and Qualys all advise rotating ASP.NET machine keys and checking for web shells, new accounts and `w3wp.exe` launching shells or compilers.
+
+## 2. Exposed Vite dev servers attacked for AI and cloud keys
+
+**CVE-2026-140097** (CVSS 9.1) is a flaw in the Vite **development server**, disclosed on 30 November, according to [Security Affairs](https://securityaffairs.com/205403/security/u-s-cisa-adds-vite-flaw-to-its-known-exploited-vulnerabilities-catalog.html). A crafted request can read files outside Vite's allowed folders and run code in the dev server process. It's fixed in Vite 8.3.7, 8.2.5, 8.1.7, 7.3.8 and 6.4.6, and vite-plus 1.5.1, [The Hacker News reports](https://thehackernews.com/2026/12/hackers-exploit-critical-vite-flaw-to.html).
+
+Only dev servers reachable from the network are at risk, meaning ones started with `--host` or with `server.host` set. Production builds made with Vite aren't affected. Palo Alto's Unit 42 reported attacks on exposed dev servers on 10 December that installed the Havoc command-and-control implant, and CISA added the flaw to its catalogue on 11 December. According to VulnCheck's Patrick Garrity, quoted by The Hacker News, exploitation actually began on 1 December and went after AI provider keys, Claude and Codex credential files, and AWS, Google Cloud, Kubernetes and GitHub tokens. [SecurityOnline](https://securityonline.info/cve-2026-140097-vite-dev-server-rce-exploited/) lists the affected ranges, which go back to Vite 4.
+
+**Why it matters:** Dev servers often run with a developer's own credentials nearby, and they get exposed by accident in cloud IDEs, preview environments and Docker setups that publish the port.
+
+**What to do:** Run `npm ls vite` in each project and upgrade to a fixed version. If you can't patch yet, drop `--host` and keep the dev server on localhost. If one was reachable from outside, rotate the secrets it could see.
+
+## 3. An Exchange zero-day with no patch yet
+
+On 6 December Microsoft disclosed **CVE-2026-145693** (CVSS 9.3), a cross-site scripting flaw in Outlook on the web for on-premises Exchange Server, and said exploitation has been detected. A crafted email can run script in the reader's session. CISA added it to its catalogue on 7 December, [SOCRadar reports](https://socradar.io/blog/exchange-owa-cve-2026-145693/). Exchange Online isn't affected.
+
+There's still no security update. [Greenbone notes](https://www.greenbone.net/en/blog/exchange-owa-zero-day-mitigation-teamcity-cve-2026-145693-cve-2026-136858/) that the December Exchange update doesn't fix it, and Microsoft hasn't given a date. The protection for now is a mitigation that adds a Content Security Policy rule to OWA. The Exchange Emergency Mitigation service applies it automatically on Exchange SE from the June 2026 update onwards, and disconnected servers can use Microsoft's EOMT script, [Orca](https://orca.security/resources/blog/microsoft-exchange-server-zero-day-actively-exploited-in-the-wild/) and [SecPod](https://www.secpod.com/learn/security-research/cve-2026-145693-mitigating-the-actively-exploited-microsoft-exchange-owa-vulnerability) explain. Known side effects include OWA's Print Calendar not working and inline images not showing, and Internet Explorer and Edge in IE mode don't enforce the policy at all. Exchange 2016 and 2019 are out of support and will stay vulnerable.
+
+According to TechyGeeksHome and Windows Forum, this was one of two exploited zero-days in a very large Patch Tuesday. Counts vary by method: [Cyber Security News](https://cybersecuritynews.com/microsoft-december-2026-patch-tuesday/) gives 1,326 Microsoft CVEs, while [TechyGeeksHome](https://techygeekshome.info/december-2026-patch-tuesday/) and [Windows Forum](https://windowsforum.com/news/december-2026-patch-tuesday-record-1-541-flaws-exchange-zero-day-fix-status-unclear.455967/) give 1,329, and higher totals include third-party fixes. The other exploited one was the Azure API Management flaw from last week's roundup.
+
+**Why it matters:** A mitigation only helps if it's actually applied. SOCRadar warns that servers where the earlier version of this mitigation was removed may have it blocked, and the service won't put it back by itself.
+
+**What to do:** On each Exchange server, run `Get-ExchangeServer | Format-List Name,MitigationsApplied,MitigationsBlocked` and check that M2 is applied, not blocked, or use Microsoft's Exchange Health Checker. Keep OWA away from IE mode, and plan a move off 2016 and 2019.
+
+## 4. OpenAI releases GPT-6.3 Astra
+
+On 11 December, OpenAI [released GPT-6.3 Astra](https://openai.com/index/introducing-gpt-6-3-astra). It adds native audio and video understanding, and a **persistent mode** in Codex and the Responses API that, according to OpenAI, lets the model work on one task for hours, sometimes more than a day. It's in ChatGPT and Codex for paid plans and in the API as `gpt-6.3-astra`, [MacRumors reports](https://www.macrumors.com/2026/12/11/openai-gpt-6-3-astra/).
+
+OpenAI claims 67.3% on Terminal-Bench 4.1, ahead of Claude Fable 5.2 and Claude Opus 5.5 at 65.8%, and says testers preferred its front-end designs over GPT-6.2's in nearly four out of five of 855 website comparisons. Those are OpenAI's own figures. OpenAI rates the model "Critical" for cybersecurity under its Preparedness Framework, the same as GPT-6.2, and admits its cyber safeguards may block legitimate work more often than intended. [VentureBeat](https://venturebeat.com/technology/openai-launches-gpt-6-3-astra-with-native-audio-video-perception-and-24-hour-persistent-mode) asks whether the release was rushed after a lukewarm response to 6.2. [Fortune](https://fortune.com/2026/12/11/openai-launches-new-frontier-model-gpt-6-3-ceo-sam-altman-says-it-is-not/) says it wasn't, though it quotes Sam Altman: "Clearly, there was stuff people didn't like about 6.2."
+
+**Why it matters:** Agents that work unattended for hours are becoming a standard feature. That's useful for long migrations and test runs, but it means more code that nobody watched being written.
+
+**What to do:** If you try persistent mode, give it a narrow, testable task in a sandboxed branch, and review the result as carefully as you would a pull request from someone new.
+
+## Quick hits
+
+- **TeamCity build agents impersonated:** JetBrains disclosed **CVE-2026-136858** on 2 December, which lets an unauthenticated attacker pose as a build agent and grab the secrets sent to it. It's fixed in 2026.1.7, 2026.2.3 and 2026.3, with a patch plugin for older versions, and watchTowr saw exploitation attempts the next day, according to [BleepingComputer](https://bleepingcomputer.com/news/security/critical-jetbrains-teamcity-flaw-exploited-to-hijack-build-agents) and [Help Net Security](https://helpnetsecurity.com/2026/12/03/teamcity-vulnerability-cve-2026-136858-fixed). JetBrains also advises limiting `/app/agents` to your agents' IP addresses. TeamCity Cloud needs no action.
+- **UK watchdog looks at AI agents on WhatsApp:** On 9 December the CMA [opened an investigation](https://gov.uk/government/news/cma-launches-investigation-into-meta-preventing-rival-ai-agents-being-used-via-whatsapp) into whether Meta is abusing a dominant position by restricting rival AI agents on WhatsApp after launching its own. It is minded to impose interim measures restoring the previous terms, and says no decision has been made on whether the law was broken, as [ITV reports](https://www.itv.com/news/2026-12-09/competition-watchdog-investigates-meta-over-rival-ai-access-to-whatsapp).
+
+## What I'd do this week
+
+- Patch and restart every Windows server running IIS with classic ASP.NET, with both the 8 December .NET update and the 10 December Windows update.
+- Upgrade Vite in every project, and check nothing runs a dev server with `--host` on a public network.
+- On on-premises Exchange, confirm the OWA mitigation is applied, not blocked.
+- Update self-hosted TeamCity, or at least lock down `/app/agents`.
+- Set spend limits on AI provider keys, and avoid leaving them in a dev server's environment variables.
+
+---
+
+**Sources:** [SecurityWeek](https://www.securityweek.com/microsoft-nemesiis-vulnerability-exploited-within-hours-of-disclosure/) · [Arctic Wolf](https://arcticwolf.com/resources/blog/nemesiis-cve-2026-142748-unauthenticated-remote-code-execution-in-asp-net-on-net-framework-exploited/) · [watchTowr](https://watchtowr.com/intelligence/nemesiis-microsoft-iis-remote-code-execution-cve-2026-142748/) · [Qualys](https://blog.qualys.com/vulnerabilities-threat-research/2026/12/09/nemesiis-cve-2026-142748-find-and-fix-exploited-asp-net-servers-now) · [Unit 42](https://unit42.paloaltonetworks.com/nemesiis-cve-2026-142748/) · [Security Affairs](https://securityaffairs.com/205403/security/u-s-cisa-adds-vite-flaw-to-its-known-exploited-vulnerabilities-catalog.html) · [The Hacker News](https://thehackernews.com/2026/12/hackers-exploit-critical-vite-flaw-to.html) · [SecurityOnline](https://securityonline.info/cve-2026-140097-vite-dev-server-rce-exploited/) · [SOCRadar](https://socradar.io/blog/exchange-owa-cve-2026-145693/) · [Greenbone](https://www.greenbone.net/en/blog/exchange-owa-zero-day-mitigation-teamcity-cve-2026-145693-cve-2026-136858/) · [Orca](https://orca.security/resources/blog/microsoft-exchange-server-zero-day-actively-exploited-in-the-wild/) · [SecPod](https://www.secpod.com/learn/security-research/cve-2026-145693-mitigating-the-actively-exploited-microsoft-exchange-owa-vulnerability) · [Cyber Security News](https://cybersecuritynews.com/microsoft-december-2026-patch-tuesday/) · [TechyGeeksHome](https://techygeekshome.info/december-2026-patch-tuesday/) · [Windows Forum](https://windowsforum.com/news/december-2026-patch-tuesday-record-1-541-flaws-exchange-zero-day-fix-status-unclear.455967/) · [OpenAI](https://openai.com/index/introducing-gpt-6-3-astra) · [MacRumors](https://www.macrumors.com/2026/12/11/openai-gpt-6-3-astra/) · [VentureBeat](https://venturebeat.com/technology/openai-launches-gpt-6-3-astra-with-native-audio-video-perception-and-24-hour-persistent-mode) · [Fortune](https://fortune.com/2026/12/11/openai-launches-new-frontier-model-gpt-6-3-ceo-sam-altman-says-it-is-not/) · [BleepingComputer](https://bleepingcomputer.com/news/security/critical-jetbrains-teamcity-flaw-exploited-to-hijack-build-agents) · [Help Net Security](https://helpnetsecurity.com/2026/12/03/teamcity-vulnerability-cve-2026-136858-fixed) · [CMA](https://gov.uk/government/news/cma-launches-investigation-into-meta-preventing-rival-ai-agents-being-used-via-whatsapp) · [ITV News](https://www.itv.com/news/2026-12-09/competition-watchdog-investigates-meta-over-rival-ai-access-to-whatsapp)
+
+*This roundup is researched and written with the help of AI, using the sources linked above. Spotted a mistake? [Let me know](/contact).*
+
+*Wondering what's running behind your own site, and whether it's up to date? A [website audit](/services/website-auditing) is a good place to start.*

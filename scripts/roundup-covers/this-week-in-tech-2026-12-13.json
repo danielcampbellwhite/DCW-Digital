@@ -1,0 +1,10 @@
+{
+  "date": "2026-12-13",
+  "stories": [
+    { "label": "NemesIIS", "tag": "Security", "icon": "ShieldAlert", "tone": "security" },
+    { "label": "Vite dev server", "tag": "Web", "icon": "CodeXml", "tone": "web" },
+    { "label": "Exchange OWA", "tag": "Security", "icon": "Bug", "tone": "security" },
+    { "label": "GPT-6.3 Astra", "tag": "AI", "icon": "BrainCircuit", "tone": "ai" }
+  ],
+  "extras": ["TeamCity", "CMA and WhatsApp"]
+}
