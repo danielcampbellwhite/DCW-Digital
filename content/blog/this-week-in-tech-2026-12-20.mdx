@@ -1,0 +1,86 @@
+---
+title: "A Max-Severity Cisco Firewall Flaw and IIS2Bleed Exploited: This Week in Tech"
+description: "A CVSS 10 Cisco ASA and FTD flaw was exploited before it had a CVE, IIS2Bleed moved from leak to live attacks, Next.js shipped its December fixes, and Google released Gemini Helium."
+seoTitle: "Cisco ASA, IIS2Bleed and Next.js Fixes"
+seoDescription: "An exploited CVSS 10 Cisco firewall flaw, IIS2Bleed attacks on IIS servers, the Next.js December security release and Google's Gemini Helium model."
+date: "2026-12-20"
+category: "Tech News"
+tags: ["Weekly Roundup", "Security", "Cisco", "IIS", "Next.js", "AI"]
+author: "Daniel Campbell-White"
+featured: false
+cover: "/blog/this-week-in-tech-2026-12-20.png"
+---
+
+This week was about the things that sit in front of your app: the firewall, the web server and the framework. A maximum-severity Cisco VPN flaw turned out to have been exploited for weeks, the IIS memory leak I mentioned last week is now being used in attacks, and Next.js shipped the security release it warned us about. On the AI side, Google released Gemini Helium.
+
+## 1. Cisco firewall VPN flaw, CVSS 10, exploited before it had a CVE
+
+On 16 December Cisco disclosed **CVE-2026-131524**, a CVSS 10.0 flaw in the VPN web server of its Secure Firewall ASA and FTD software. An unauthenticated attacker can send crafted HTTP requests that crash the device or, according to Cisco's advisory as quoted by [BleepingComputer](https://bleepingcomputer.com/news/security/cisco-warns-of-max-severity-asa-ftd-firewall-flaw-exploited-in-attacks), run code as root. It only affects devices with SSL VPN or IKEv2 remote access VPN with client services turned on.
+
+The odd part is the timeline. All three outlets I read say Cisco learned it was being exploited in November. The fix had already shipped in a scheduled hardening release in September, but the flaw only got its own CVE this week, [The Hacker News reports](https://thehackernews.com/2026/12/cisco-discloses-actively-exploited-cvss.html). BleepingComputer notes it's unclear whether the September updates fixed it on purpose. Cisco hasn't said who is behind the attacks or how many devices were hit.
+
+The Hacker News lists fixed builds including ASA 9.20.4.54, 9.22.3.50 and 9.24.10.3, plus FTD hot fixes for 7.4, 7.6 and 10.1. Older trains need to move to a fixed release. Cisco also disclosed four more SSL VPN flaws the same day that the September releases don't fix, and there are no workarounds for any of them. According to [Help Net Security](https://www.helpnetsecurity.com/2026/12/17/cve-2026-131524-cisco-firewalls-dos/), CISA added the flaw to its Known Exploited Vulnerabilities catalogue on 16 December, and Censys counted about 88,000 internet-facing devices showing the VPN web server.
+
+**Why it matters:** Plenty of small businesses have one of these at the edge of the office network, often set up years ago and rarely touched. A root-level bug on the box that guards everything else is as bad as it gets.
+
+**What to do:** Use Cisco's Software Checker to find the first fixed build for your version and upgrade. Censys, via Help Net Security, points out that upgrading doesn't remove an attacker who's already in, so if a device was exposed and unpatched, treat it as possibly compromised and check it.
+
+## 2. IIS2Bleed: from memory leak to live attacks
+
+Last week I mentioned **CVE-2026-145705** ("IIS2Bleed") as a side note to NemesIIS. It has now been upgraded to a real problem. On 16 December Microsoft updated its advisory to say it has reliable evidence of exploitation, [SecurityWeek reports](https://www.securityweek.com/microsoft-flags-in-the-wild-exploitation-of-iis2bleed-vulnerability/), and CISA gave US federal agencies until 19 December to patch.
+
+It's an out-of-bounds read in HTTP.sys, the Windows kernel driver underneath IIS, triggered by range requests over HTTP/2 or HTTP/3. HTTP/1.1 isn't affected, but [SOCRadar](https://socradar.io/blog/iis2bleed-cve-2026-145705-http-sys-iis-machinekey-leak/) notes that IIS 10 turns HTTP/2 on by default for HTTPS sites. Leaked memory can include `web.config` contents such as connection strings and passwords, and cached pages. If an explicit ASP.NET machine key is in `web.config`, a stolen key can be used to forge ViewState and get code running, which is why [BleepingComputer](https://www.bleepingcomputer.com/news/microsoft/microsoft-flags-windows-iis2bleed-flaw-as-actively-exploited/) says it's being used against ASP.NET apps such as SharePoint and Outlook on the web. A malformed request can also crash the server.
+
+The fix is in the December Patch Tuesday updates from 8 December, the same ones I covered last week.
+
+**Why it matters:** If you skipped last week's patches because your site doesn't use classic ASP.NET, this one still applies to any Windows server serving HTTP/2 through HTTP.sys.
+
+**What to do:** Install the December cumulative update and restart. If you can't yet, [Action1](https://www.action1.com/blog/iis2bleed-cve-2026-145705-from-memory-disclosure-to-potential-server-compromise/) and SOCRadar describe turning off HTTP/2 and HTTP/3 in HTTP.sys as a stopgap, which will break gRPC and other HTTP/2-only clients. After patching, rotate machine keys and any secrets in `web.config`. SOCRadar stresses doing that only after the fix, since a new key on an unpatched server can just leak again.
+
+## 3. Next.js ships its December security release
+
+As [pre-announced](https://nextjs.org/blog/upcoming-nextjs-security-release-december-2026) two weeks ago, the Next.js team published its [December security release](https://nextjs.org/blog/december-2026-security-release) on 15 December. The fixes are in **16.5.2** and **15.5.31**.
+
+The final release has eight advisories, five High and three Medium, which is fewer than the teaser listed. The ones I'd pay most attention to:
+
+- Server Action redirect chains that could disclose platform credentials to an attacker-controlled site.
+- A custom `distDir` that overlaps a folder you serve could expose build output and Server Action encryption keys. The default `.next` isn't affected.
+- Three denial-of-service bugs: one from HEAD requests to streaming Route Handlers, and two in Image Optimization from crafted TIFF and PNG files.
+- A Medium cross-site scripting issue through cross-origin link prefetching, and a Medium middleware bypass using duplicate query parameters.
+
+There's also a policy change: from this release, the team says it **no longer treats Proxy (middleware) bypasses as vulnerabilities**. The official post doesn't say any of these are being exploited.
+
+**Why it matters:** The policy change is the long-term story. If your auth check lives only in middleware, a bypass is now your bug, not theirs.
+
+**What to do:** Upgrade to `next@16.5.2` or `next@15.5.31`. Then check that every protected route and Server Action checks authorisation itself, rather than relying on middleware. [Digital Applied's write-up](https://www.digitalapplied.com/blog/nextjs-december-2026-security-release-16-5-2) has a per-advisory breakdown of affected versions if you need to triage.
+
+## 4. Google releases Gemini Helium
+
+On 18 December Google [released Gemini Helium](https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-helium/), a faster successor to Gemini Hydrogen, which only came out about a month ago, as [9to5Google notes](https://9to5google.com/2026/12/18/gemini-helium/). It's in the Gemini API, Google AI Studio and Antigravity, the Gemini app and AI Mode in Search, at the same price as Hydrogen with a 1 million token context window.
+
+Google claims it matches Hydrogen's top score at default settings while using over 40% fewer output tokens, and that coding turns are up to twice as fast at the highest thinking level. It also brings back a "minimal" thinking level for quick, high-volume jobs. Google says Helium is built to work as a parallel sub-agent alongside its larger Gemini Neon model. All of those are Google's own numbers.
+
+**Why it matters:** The cheaper, faster tier is where most real app features run: classification, summaries and agent sub-tasks. Better results there tend to matter more day to day than the flagship benchmarks.
+
+**What to do:** If you use Hydrogen in production, run your own test set against Helium before switching, and try the minimal thinking level for latency-sensitive calls.
+
+## Quick hits
+
+- **FortiWeb flaw used to create rogue admins:** **CVE-2026-142383** (CVSS 9.8) is a path traversal in the FortiWeb web application firewall's management interface, fixed on 9 December. Lava Security saw attacks from 15 December that created admin accounts, pulled config backups containing TLS private keys and opened up internal apps, [BleepingComputer](https://www.bleepingcomputer.com/news/security/hackers-exploit-critical-fortiweb-flaw-to-create-rogue-admin-accounts/) and [Help Net Security](https://www.helpnetsecurity.com/2026/12/16/attackers-use-fortiweb-flaw-cve-2026-142383/) report. Update to 8.0.6, 7.6.10, 7.4.14 or 7.2.13, and remove any admin accounts you don't recognise, because patching doesn't.
+- **Azure Storage outage:** From about 17:20 UTC on 13 December, a crashing storage host agent took storage clusters offline in multiple regions, knocking over VMs, SQL Database, App Service and Key Vault until mitigation around 04:30 UTC the next day, according to [Windows Forum](https://windowsforum.com/news/azure-storage-outage-hits-multiple-regions-disrupts-vms-and-databases-microsoft-tests-mitigation.456783/) and [Digital Trends](https://www.digitaltrends.com/computing/microsoft-azure-down-impacting-over-250-flights-and-multiple-services-in-over-37-regions/). Microsoft found no sign of an attack, and the root cause is still under review.
+
+## What I'd do this week
+
+- If you have a Cisco ASA or FTD with VPN turned on, upgrade it and check it for signs of compromise.
+- Make sure every Windows web server has the December cumulative update and has been restarted, then rotate machine keys.
+- Upgrade Next.js to 16.5.2 or 15.5.31, and move any auth checks that live only in middleware into the routes themselves.
+- If you run FortiWeb, patch it, take the management interface off the internet and audit admin accounts.
+- Before the holidays, check who gets alerted if something breaks, and that they can actually reach the systems.
+
+---
+
+**Sources:** [BleepingComputer (Cisco)](https://bleepingcomputer.com/news/security/cisco-warns-of-max-severity-asa-ftd-firewall-flaw-exploited-in-attacks) · [The Hacker News](https://thehackernews.com/2026/12/cisco-discloses-actively-exploited-cvss.html) · [Help Net Security (Cisco)](https://www.helpnetsecurity.com/2026/12/17/cve-2026-131524-cisco-firewalls-dos/) · [SecurityWeek](https://www.securityweek.com/microsoft-flags-in-the-wild-exploitation-of-iis2bleed-vulnerability/) · [SOCRadar](https://socradar.io/blog/iis2bleed-cve-2026-145705-http-sys-iis-machinekey-leak/) · [BleepingComputer (IIS2Bleed)](https://www.bleepingcomputer.com/news/microsoft/microsoft-flags-windows-iis2bleed-flaw-as-actively-exploited/) · [Action1](https://www.action1.com/blog/iis2bleed-cve-2026-145705-from-memory-disclosure-to-potential-server-compromise/) · [Next.js (announcement)](https://nextjs.org/blog/upcoming-nextjs-security-release-december-2026) · [Next.js (release)](https://nextjs.org/blog/december-2026-security-release) · [Digital Applied](https://www.digitalapplied.com/blog/nextjs-december-2026-security-release-16-5-2) · [Google](https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-helium/) · [9to5Google](https://9to5google.com/2026/12/18/gemini-helium/) · [BleepingComputer (FortiWeb)](https://www.bleepingcomputer.com/news/security/hackers-exploit-critical-fortiweb-flaw-to-create-rogue-admin-accounts/) · [Help Net Security (FortiWeb)](https://www.helpnetsecurity.com/2026/12/16/attackers-use-fortiweb-flaw-cve-2026-142383/) · [Windows Forum](https://windowsforum.com/news/azure-storage-outage-hits-multiple-regions-disrupts-vms-and-databases-microsoft-tests-mitigation.456783/) · [Digital Trends](https://www.digitaltrends.com/computing/microsoft-azure-down-impacting-over-250-flights-and-multiple-services-in-over-37-regions/)
+
+*This roundup is researched and written with the help of AI, using the sources linked above. Spotted a mistake? [Let me know](/contact).*
+
+*Not sure what's sitting in front of your own site, or whether it's up to date? The [free website health check](/website-health-check) is a quick place to start.*

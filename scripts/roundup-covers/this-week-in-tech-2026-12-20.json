@@ -1,0 +1,10 @@
+{
+  "date": "2026-12-20",
+  "stories": [
+    { "label": "Cisco ASA and FTD", "tag": "Security", "icon": "ShieldAlert", "tone": "security" },
+    { "label": "IIS2Bleed", "tag": "Security", "icon": "Server", "tone": "security" },
+    { "label": "Next.js fixes", "tag": "Web", "icon": "CodeXml", "tone": "web" },
+    { "label": "Gemini Helium", "tag": "AI", "icon": "BrainCircuit", "tone": "ai" }
+  ],
+  "extras": ["FortiWeb", "Azure Storage"]
+}
